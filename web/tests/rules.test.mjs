@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {StackRules} from '../src/rules.mjs';
+test('perfect, alternation and goal',()=>{const g=new StackRules();for(let i=0;i<30;i++){g.offset=.01;const r=g.place();assert.equal(r.perfect,true)}assert.equal(g.score,30);assert.equal(g.top.w,1);assert.equal(g.top.d,1);assert.equal(g.last.goal,true);assert.equal(g.state,'won');assert.equal(g.place(),null)});
+test('intersection/overhang positive and negative',()=>{const g=new StackRules();g.offset=.20;g.place();assert.ok(Math.abs(g.top.w-.8)<1e-8);assert.ok(Math.abs(g.top.x-.1)<1e-8);g.offset=-.3;g.place();assert.ok(Math.abs(g.top.d-.7)<1e-8);assert.ok(Math.abs(g.last.cut.d-.3)<1e-8)});
+test('miss and restart',()=>{const g=new StackRules();g.offset=1.2;g.place();assert.equal(g.state,'lost');assert.equal(g.place(),null);g.reset();assert.equal(g.state,'playing');assert.equal(g.score,0)});
+test('range and speed',()=>{let g=new StackRules();for(let i=0;i<5000;i++){g.tick(.017);assert.ok(Math.abs(g.offset)<=1.2+1e-9)}g.score=100;assert.equal(g.speed,1.65)});
+test('120 second deadline',()=>{const g=new StackRules();g.tick(120);assert.equal(g.state,'timeout');assert.equal(g.time,120);assert.equal(g.place(),null)});
